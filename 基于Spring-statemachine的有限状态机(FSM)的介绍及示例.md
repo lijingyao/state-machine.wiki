@@ -1,4 +1,3 @@
-# 基于Spring-statemachine的有限状态机(FSM)的介绍及示例
 
 ## 前言
 本文主要介绍一下状态机以及相关的一些概念。结合一个简单的订单状态流程，示例怎样在Springboot中集成Spring-statemachine。
