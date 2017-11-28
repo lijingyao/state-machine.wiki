@@ -3,7 +3,7 @@
 ## 前言
 本文主要介绍一下状态机以及相关的一些概念。结合一个简单的订单状态流程，示例怎样在Springboot中集成Spring-statemachine。
 
-##有限状态机（Finite-state machine）
+## 有限状态机（Finite-state machine）
 
 有限状态机（英语：finite-state machine，缩写：FSM），简称状态机，是表示**有限个状态**以及在这些状态之间的**转移和动作**等行为的数学模型。应用FSM模型可以帮助对象生命周期的状态的顺序以及导致状态变化的事件进行管理。将状态和事件控制从不同的业务Service方法的if else中抽离出来。FSM的应用范围很广，对于有复杂状态流，扩展性要求比较高的场景都可以使用该模型。下面是状态机模型中的4个要素，即现态、条件、动作、次态。
 
@@ -21,15 +21,15 @@
 
 ![FSM的执行逻辑](https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Finite_State_Machine_Logic.svg/400px-Finite_State_Machine_Logic.svg.png)
  
-##集成Spring-statemachine框架到Springboot应用
+## 集成Spring-statemachine框架到Springboot应用
 
 对于使用Java语言的应用来说，可以选择的集成框架也比较多。如[squirrel-foundation](https://github.com/hekailiang/squirrel)，[spring-statemachine](https://github.com/spring-projects/spring-statemachine)，[stateless4j](https://github.com/oxo42/stateless4j) 。squirrel-foundation，stateless4j相对spring-statemachine更加轻量级。感兴趣的可以去看下这两个项目的源码。
 
 Spring官网项目的QuickStart中没有对于持久化模型的举例。所以本文以一个持久化的流程——一个简单的示例订单流程进行举例。示例代码中，持久化框架使用了hibernate-jpa,请求的示范例子用了spring-web,spring-webmvc的Rest api。基于JDK8。Spring statemachine版本：1.2.7，SpringBoot 版本：1.5.3。       
      
-###配置
+### 配置
 
-####gradle 配置的版本      
+#### gradle 配置的版本      
 
 ```
 dependencies {
@@ -38,11 +38,11 @@ dependencies {
 
 ```    
 
-###示例-订单的状态流程
+### 示例-订单的状态流程
 如下图，本文示例一个简单的订单流程。
 ![订单状态图](http://img.blog.csdn.net/20171124154036100?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvbGlqaW5neWFvODIwNg==/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast)
 
-####订单状态模型
+#### 订单状态模型
 
 状态枚举类**OrderStatus**：
 
@@ -141,7 +141,7 @@ public interface OrderRepo extends JpaRepository<Order, Integer> {
 }
 
 ```     
-####初始化订单的状态集合以及状态转移事件
+#### 初始化订单的状态集合以及状态转移事件
 在启动springboot时，需要注入状态机的状态，事件的配置。起主要涉及到以下两个类：
 
 1. StateMachineStateConfigurer<S, E>  配置状态集合以及初始状态，泛型参数S代表状态，E代表事件。
@@ -192,7 +192,7 @@ public class TestApp {
 
 ```  
 
-####状态转移的监听器
+#### 状态转移的监听器
 状态转移过程中，可以通过监听器（Listener）来处理一些持久化或者业务监控等任务。在需要持久化的场景中，可以在状态机模式中的监听器中添加持久化的处理。其中主要涉及到：
 
 1. StateMachineListener 事件监听器(通过Spring的event机制实现)，监听stateEntered(进入状态)、stateExited(离开状态)、eventNotAccepted(事件无法响应)、transition(转换)、transitionStarted(转换开始)、transitionEnded(转换结束)、stateMachineStarted(状态机启动)、stateMachineStopped(状态机关闭)、stateMachineError(状态机异常)等事件，借助listener可以跟踪状态转移。    
@@ -439,7 +439,7 @@ public class OrderStateService {
 }
 ```    
 
-####验证状态转移逻辑
+#### 验证状态转移逻辑
 添加测试数据，添加4个订单，分别是**WAIT_PAYMENT**状态。
 
 ##### 查询：
@@ -454,7 +454,7 @@ response:
 }
 ```
 
-#####变更状态：
+##### 变更状态：
 request:  
 
 > http://localhost:8089/orders/1?event=PAYED   
@@ -488,7 +488,7 @@ response:
 }
 ```
 
-#####验证持久化后的状态：
+##### 验证持久化后的状态：
 
 request:
 > http://localhost:8089/orders
@@ -502,7 +502,7 @@ response:
 ```
 
 
-##相关资源
+## 相关资源
 本文主要是结合一个简单示例示范Spring-statemachine的集成，在实际的业务实施中还会有更多复杂的情况，比如事务的处理，分布式事件消息，资源锁等。LZ最近也在对业务进行重构，欢迎一起交流技术。     
 
 
